@@ -4,5 +4,6 @@ public enum Role {
     ADMIN,
     STUDENT,
     TEACHER,
-    PRINCIPAL
+    PRINCIPAL,
+    USER
 }

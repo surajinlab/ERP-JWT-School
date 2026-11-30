@@ -34,18 +34,23 @@ public class AuthService {
                     "Email already exists");
         }
 
+        // Convert String role into Enum
+        Role role;
+
+        try {
+            role = Role.valueOf(
+                    request.role().trim().toUpperCase());
+        }
+        catch (IllegalArgumentException ex) {
+            throw new RuntimeException("Invalid role");
+        }
+
         AppUser user = new AppUser();
 
         user.setUsername(request.username());
         user.setEmail(request.email());
-
-        // Encrypt password
-        user.setPassword(
-                passwordEncoder.encode(request.password())
-        );
-
-        // Public signup always creates STUDENT
-        user.setRole(Role.STUDENT);
+        user.setRole(Role.valueOf(request.role()));
+        user.setPassword(passwordEncoder.encode(request.password()));   // Encrypt password
 
         repository.save(user);
 

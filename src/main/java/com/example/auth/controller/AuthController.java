@@ -41,8 +41,7 @@ public class AuthController {
 
     // SIGNUP
     @PostMapping("/signup")
-    public ResponseEntity<?> signup(
-            @Valid @RequestBody SignupRequest request) {
+    public ResponseEntity<?> signup(@Valid @RequestBody SignupRequest request) {
 
         String message = authService.signup(request);
 

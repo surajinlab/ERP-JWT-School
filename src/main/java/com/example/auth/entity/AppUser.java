@@ -28,7 +28,6 @@ public class AppUser {
     private String password;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private Role role;
 
     private LocalDateTime createdAt = LocalDateTime.now();
