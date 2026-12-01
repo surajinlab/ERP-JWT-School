@@ -2,6 +2,7 @@ package com.example.auth.controller;
 
 import com.example.auth.dto.*;
 import com.example.auth.service.AuthService;
+import com.example.auth.security.JwtService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -28,7 +29,7 @@ public class AuthController {
 
     private final AuthService authService;
     private final AuthenticationManager authenticationManager;
-    private final SecurityContextRepository securityContextRepository;
+    private final JwtService jwtService;
 
     // SIGNUP
     @PostMapping("/signup")
@@ -42,25 +43,17 @@ public class AuthController {
     // LOGIN
     @PostMapping("/login")
     public ResponseEntity<?> login(
-            @Valid @RequestBody LoginRequest request,
-            HttpServletRequest httpRequest,
-            HttpServletResponse httpResponse) {
+            @Valid @RequestBody LoginRequest request) {
 
-        Authentication authentication = authenticationManager.authenticate(UsernamePasswordAuthenticationToken.unauthenticated(
+        Authentication authentication =
+                authenticationManager.authenticate(
+                        UsernamePasswordAuthenticationToken.unauthenticated(
                                 request.username(),
-                                request.password()));
+                                request.password()
+                        )
+                );
 
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
-
-        // Save authentication in HTTP session
-        securityContextRepository.saveContext(
-                context,
-                httpRequest,
-                httpResponse
-        );
+        String token = jwtService.generateToken(authentication);
 
         String role = authentication.getAuthorities()
                 .iterator()
@@ -68,32 +61,24 @@ public class AuthController {
                 .getAuthority()
                 .replace("ROLE_", "");
 
-        AuthResponse response = new AuthResponse(
-                "Login successful",
-                authentication.getName(),
-                role
+        return ResponseEntity.ok(
+                new AuthResponse(
+                        "Login successful",
+                        authentication.getName(),
+                        role,
+                        token
+                )
         );
-
-        return ResponseEntity.ok(response);
     }
+
 
     // LOGOUT
     @PostMapping("/logout")
-    public ResponseEntity<?> logout(
-            HttpServletRequest request,
-            HttpServletResponse response,
-            Authentication authentication) {
+    public ResponseEntity<?> logout() {
 
-        new SecurityContextLogoutHandler()
-                .logout(request, response, authentication);
-
-        return ResponseEntity.ok("Logout successful");
+        return ResponseEntity.ok(
+                "Logout successful. Remove the JWT from the client."
+        );
     }
 
-    // CSRF TOKEN
-    @GetMapping("/csrf")
-    public ResponseEntity<?> csrf(CsrfToken token) {
-
-        return ResponseEntity.ok(token);
-    }
 }
