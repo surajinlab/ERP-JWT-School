@@ -4,23 +4,17 @@ import com.example.auth.dto.SignupRequest;
 import com.example.auth.entity.AppUser;
 import com.example.auth.entity.Role;
 import com.example.auth.repository.AppUserRepository;
-
+import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class AuthService {
 
     private final AppUserRepository repository;
     private final PasswordEncoder passwordEncoder;
 
-    public AuthService(
-            AppUserRepository repository,
-            PasswordEncoder passwordEncoder) {
-
-        this.repository = repository;
-        this.passwordEncoder = passwordEncoder;
-    }
 
     public String signup(SignupRequest request) {
 
